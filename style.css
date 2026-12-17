@@ -1,4 +1,20 @@
 
+/* Основные настройки */
+
+:root {
+    --background: #f6f5fb;
+    --surface: #ffffff;
+    --primary: #7355c5;
+    --primary-hover: #6042b1;
+    --primary-light: #eee9fa;
+    --text: #29243e;
+    --muted: #898398;
+    --border: #e5e1ed;
+    --danger: #d65b72;
+    --success: #419b79;
+    --shadow: 0 4px 20px rgba(44, 31, 80, 0.05);
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -7,9 +23,10 @@
 
 body {
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: #f6f5fb;
-    color: #29243e;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.5;
 }
 
 button,
@@ -20,4 +37,513 @@ select {
 
 button {
     cursor: pointer;
+    transition: background 0.2s, color 0.2s,
+                transform 0.2s;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:focus-visible {
+    outline: 3px solid #b9a6ec;
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Основной контейнер */
+
+.app {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 24px;
+}
+
+/* Шапка приложения */
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background: var(--primary);
+    color: white;
+    font-size: 32px;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(115, 85, 197, 0.25);
+}
+
+.title {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.2;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* Карточки статистики */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--surface);
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+.stat-number {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.stat-card:nth-child(3) .stat-number {
+    color: var(--success);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* Форма добавления задачи */
+
+.form-section {
+    background: var(--surface);
+    padding: 26px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.field-label {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.task-input,
+.date-input,
+.search-input,
+.sort-select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.task-input:focus,
+.date-input:focus,
+.search-input:focus,
+.sort-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+input::placeholder {
+    color: #a39daf;
+}
+
+.form-bottom {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: 6px;
+}
+
+.date-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.date-field .field-label {
+    margin-bottom: 8px;
+}
+
+.primary-button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.primary-button:hover {
+    background: var(--primary-hover);
+}
+
+/* Панель управления задачами */
+
+.tasks-section {
+    margin-bottom: 30px;
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.search-input {
+    padding: 14px 16px;
+}
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px;
+    background: #eae7f1;
+    border-radius: 12px;
+}
+
+.filter-button {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.filter-button:hover {
+    color: var(--primary);
+}
+
+.filter-button.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.sort-select {
+    width: auto;
+    max-width: 100%;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Список задач */
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    list-style: none;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    transition: opacity 0.2s,
+                border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.task-item:hover {
+    border-color: #cbbce9;
+    box-shadow: 0 4px 18px rgba(115, 85, 197, 0.1);
+}
+
+.task-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-name {
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.task-date {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.task-checkbox {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.task-item.completed {
+    background: #faf9fc;
+}
+
+.task-item.completed .task-name {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.icon-button {
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.icon-button:hover {
+    background: #e1d8f6;
+}
+
+.delete-button {
+    background: #fceef1;
+    color: var(--danger);
+}
+
+.delete-button:hover {
+    background: #f8dce3;
+}
+
+/* Перетаскивание задач */
+
+.drag-handle {
+    color: #b6afc3;
+    font-size: 22px;
+    cursor: grab;
+    user-select: none;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+.task-item.dragging {
+    opacity: 0.4;
+}
+
+.task-item.drag-over {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* Пустой список */
+
+.empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: 18px;
+}
+
+.empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 26px;
+}
+
+.empty-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.empty-text {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.drag-hint {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Подвал страницы */
+
+.footer {
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Адаптация под планшеты */
+
+@media (max-width: 768px) {
+    .app {
+        padding: 30px 20px 20px;
+    }
+
+    .controls-row {
+        flex-wrap: wrap;
+    }
+
+    .sort-select {
+        width: 100%;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-button {
+        flex: 1;
+    }
+}
+
+/* Адаптация под телефоны */
+
+@media (max-width: 480px) {
+    .app {
+        padding: 24px 14px 14px;
+    }
+
+    .header {
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .logo {
+        width: 48px;
+        height: 48px;
+        font-size: 26px;
+        border-radius: 14px;
+    }
+
+    .title {
+        font-size: 28px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 14px 8px;
+        text-align: center;
+        border-radius: 12px;
+    }
+
+    .stat-number {
+        font-size: 26px;
+    }
+
+    .stat-label {
+        font-size: 11px;
+    }
+
+    .form-section {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .form-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+
+    .filter-button {
+        font-size: 11px;
+        padding: 9px 6px;
+    }
+
+    .task-item {
+        flex-wrap: wrap;
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .task-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .empty-state {
+        padding: 30px 14px;
+    }
 }
