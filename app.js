@@ -300,7 +300,14 @@ function updateStats() {
 function createTaskItem(task) {
     const item = createElement("li", "task-item");
 
-    item.dataset.id = task.id;
+    
+item.dataset.id = task.id;
+
+// Визуальное оформление выполненной задачи
+if (task.completed) {
+    item.classList.add("completed");
+}
+
 
     // Основная информация о задаче
     const content = createElement(
@@ -370,7 +377,29 @@ editButton.addEventListener("click", () => {
 actions.append(editButton, deleteButton);
 
 
-    item.append(content, actions);
+    
+// Галочка выполнения задачи
+const checkbox = createElement(
+    "input",
+    "task-checkbox"
+);
+
+checkbox.type = "checkbox";
+checkbox.checked = task.completed;
+
+checkbox.setAttribute(
+    "aria-label",
+    `Отметить выполнение задачи: ${task.title}`
+);
+
+// Изменение статуса задачи
+checkbox.addEventListener("change", () => {
+    toggleTask(task.id);
+});
+
+// Сборка карточки задачи
+item.append(checkbox, content, actions);
+
 
     return item;
 }
@@ -579,6 +608,23 @@ function showEditForm(task, item) {
     item.replaceChildren(editForm);
 
     nameInput.focus();
+}
+
+
+
+// Изменение статуса выполнения задачи
+function toggleTask(id) {
+    const task = tasks.find(
+        (task) => task.id === id
+    );
+
+    if (!task) {
+        return;
+    }
+
+    task.completed = !task.completed;
+
+    renderTasks();
 }
 
 
