@@ -4,7 +4,7 @@
 Веб-приложение для управления списком задач.
 
 ## Демонстрация
-https://mmmlll18.github.io/WEB\_todo/
+https://mmmlll18.github.io/WEB_todo/
 
 ## Описание проекта
 
