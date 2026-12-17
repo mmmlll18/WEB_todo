@@ -156,8 +156,15 @@ const controls = createElement("div", "controls");
 const searchInput = createElement("input", "search-input");
 
 searchInput.type = "search";
-searchInput.placeholder = "Поиск задач...";
-searchInput.setAttribute("aria-label", "Поиск по названию");
+
+searchInput.placeholder = "Поиск по названию или дате...";
+
+
+searchInput.setAttribute(
+    "aria-label",
+    "Поиск по названию или дате"
+);
+
 
 // Контейнер фильтрации и сортировки
 const controlsRow = createElement("div", "controls-row");
@@ -273,7 +280,13 @@ document.body.append(app);
 
 
 // Массив для хранения задач
+
+// Массив для хранения задач
 let tasks = [];
+
+// Текущий фильтр задач
+let currentFilter = "all";
+
 
 // Форматирование даты
 function formatDate(date) {
@@ -405,20 +418,88 @@ item.append(checkbox, content, actions);
 }
 
 // Отображение списка задач
+
+// Получение задач с учетом поиска,
+// фильтрации и сортировки
+function getVisibleTasks() {
+    let result = [...tasks];
+
+    // Фильтрация по статусу
+    if (currentFilter === "active") {
+        result = result.filter(
+            (task) => !task.completed
+        );
+    }
+
+    if (currentFilter === "completed") {
+        result = result.filter(
+            (task) => task.completed
+        );
+    }
+
+    // Поиск по названию и дате
+    const query = searchInput.value
+        .trim()
+        .toLowerCase();
+
+    if (query) {
+        result = result.filter((task) => {
+            const title = task.title.toLowerCase();
+            const formattedDate = formatDate(task.date);
+
+            return title.includes(query) ||
+                formattedDate.includes(query) ||
+                task.date.includes(query);
+        });
+    }
+
+    // Сортировка по дате
+    if (sortSelect.value === "date-asc") {
+        result.sort((a, b) => {
+            return a.date.localeCompare(b.date);
+        });
+    }
+
+    if (sortSelect.value === "date-desc") {
+        result.sort((a, b) => {
+            return b.date.localeCompare(a.date);
+        });
+    }
+
+    return result;
+}
+
+// Отображение списка задач
 function renderTasks() {
     taskList.replaceChildren();
 
-    tasks.forEach((task) => {
+    const visibleTasks = getVisibleTasks();
+
+    visibleTasks.forEach((task) => {
         const item = createTaskItem(task);
         taskList.append(item);
     });
 
-    emptyState.hidden = tasks.length > 0;
+    // Отображение пустого состояния
+    emptyState.hidden = visibleTasks.length > 0;
+
+    if (tasks.length === 0) {
+        emptyTitle.textContent = "Пока нет задач";
+
+        emptyText.textContent =
+            "Добавьте свою первую задачу, чтобы начать.";
+    } else {
+        emptyTitle.textContent = "Задачи не найдены";
+
+        emptyText.textContent =
+            "Попробуйте изменить поиск или фильтр.";
+    }
 
     dragHint.hidden = true;
 
     updateStats();
 }
+
 
 // Добавление новой задачи
 function addTask(title, date) {
@@ -627,4 +708,44 @@ function toggleTask(id) {
     renderTasks();
 }
 
+
+
+// Поиск задач при вводе текста
+searchInput.addEventListener("input", () => {
+    renderTasks();
+});
+
+// Сортировка при изменении выбранного значения
+sortSelect.addEventListener("change", () => {
+    renderTasks();
+});
+
+// Фильтрация задач по статусу
+const filterButtons = filterGroup.querySelectorAll(
+    ".filter-button"
+);
+
+filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+
+        // Обновление активной кнопки
+        filterButtons.forEach((filterButton) => {
+            const isActive =
+                filterButton === button;
+
+            filterButton.classList.toggle(
+                "active",
+                isActive
+            );
+
+            filterButton.setAttribute(
+                "aria-pressed",
+                String(isActive)
+            );
+        });
+
+        renderTasks();
+    });
+});
 
