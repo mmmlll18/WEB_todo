@@ -293,6 +293,9 @@ let tasks = loadTasks();
 // Текущий фильтр задач
 let currentFilter = "all";
 
+// Идентификатор перетаскиваемой задачи
+let draggedTaskId = null;
+
 
 // Форматирование даты
 function formatDate(date) {
@@ -417,7 +420,35 @@ checkbox.addEventListener("change", () => {
 });
 
 // Сборка карточки задачи
-item.append(checkbox, content, actions);
+
+// Значок перетаскивания задачи
+const dragHandle = createElement(
+    "span",
+    "drag-handle",
+    "⠿"
+);
+
+dragHandle.title = "Перетащить задачу";
+dragHandle.setAttribute("aria-hidden", "true");
+
+// Перетаскивание доступно в ручном порядке
+const draggable = canDragTasks();
+
+item.draggable = draggable;
+dragHandle.hidden = !draggable;
+
+if (draggable) {
+    setupDragAndDrop(item, task);
+}
+
+// Сборка карточки задачи
+item.append(
+    dragHandle,
+    checkbox,
+    content,
+    actions
+);
+
 
 
     return item;
@@ -501,8 +532,8 @@ function renderTasks() {
             "Попробуйте изменить поиск или фильтр.";
     }
 
-    dragHint.hidden = true;
-
+    dragHint.hidden =
+    !canDragTasks() || visibleTasks.length < 2;
     updateStats();
 }
 
@@ -701,7 +732,8 @@ saveTasks();
     );
 
     // Замена содержимого карточки формой
-    item.replaceChildren(editForm);
+   item.draggable = false;
+item.replaceChildren(editForm);
 
     nameInput.focus();
 }
@@ -818,5 +850,181 @@ function loadTasks() {
 
         return [];
     }
+}
+
+
+
+// Проверка доступности ручного перемещения
+function canDragTasks() {
+    return sortSelect.value === "manual" &&
+        currentFilter === "all" &&
+        searchInput.value.trim() === "";
+}
+
+// Очистка визуального состояния
+function clearDragStyles() {
+    const items = taskList.querySelectorAll(
+        ".task-item"
+    );
+
+    items.forEach((item) => {
+        item.classList.remove("dragging");
+        item.classList.remove("drag-over");
+        item.classList.remove("drag-before");
+        item.classList.remove("drag-after");
+    });
+}
+
+// Изменение порядка задач
+function moveTask(sourceId, targetId, insertAfter) {
+    if (sourceId === targetId) {
+        return;
+    }
+
+    const sourceIndex = tasks.findIndex(
+        (task) => task.id === sourceId
+    );
+
+    const targetIndex = tasks.findIndex(
+        (task) => task.id === targetId
+    );
+
+    if (sourceIndex === -1 ||
+        targetIndex === -1) {
+        return;
+    }
+
+    // Удаление задачи со старой позиции
+    const movedTask = tasks.splice(
+        sourceIndex,
+        1
+    )[0];
+
+    // Поиск новой позиции
+    const newTargetIndex = tasks.findIndex(
+        (task) => task.id === targetId
+    );
+
+    const insertIndex = insertAfter
+        ? newTargetIndex + 1
+        : newTargetIndex;
+
+    // Вставка задачи на новую позицию
+    tasks.splice(insertIndex, 0, movedTask);
+
+    saveTasks();
+    renderTasks();
+}
+
+// Подключение событий Drag-and-drop
+function setupDragAndDrop(item, task) {
+
+    // Начало перетаскивания
+    item.addEventListener("dragstart", (event) => {
+        if (!canDragTasks() || !item.draggable) {
+            event.preventDefault();
+            return;
+        }
+
+        draggedTaskId = task.id;
+
+        event.dataTransfer.effectAllowed = "move";
+
+        event.dataTransfer.setData(
+            "text/plain",
+            task.id
+        );
+
+        item.classList.add("dragging");
+    });
+
+    // Перемещение над другой задачей
+    item.addEventListener("dragover", (event) => {
+        if (!canDragTasks() ||
+            !draggedTaskId ||
+            draggedTaskId === task.id ||
+            !item.draggable) {
+            return;
+        }
+
+        event.preventDefault();
+
+        event.dataTransfer.dropEffect = "move";
+
+        const items = taskList.querySelectorAll(
+            ".task-item"
+        );
+
+        items.forEach((element) => {
+            element.classList.remove(
+                "drag-over",
+                "drag-before",
+                "drag-after"
+            );
+        });
+
+        const rect = item.getBoundingClientRect();
+
+        const middle =
+            rect.top + rect.height / 2;
+
+        const insertAfter =
+            event.clientY > middle;
+
+        item.classList.add("drag-over");
+
+        item.classList.add(
+            insertAfter
+                ? "drag-after"
+                : "drag-before"
+        );
+    });
+
+    // Уход курсора с карточки
+    item.addEventListener("dragleave", (event) => {
+        if (!item.contains(event.relatedTarget)) {
+            item.classList.remove(
+                "drag-over",
+                "drag-before",
+                "drag-after"
+            );
+        }
+    });
+
+    // Завершение перемещения
+    item.addEventListener("drop", (event) => {
+        event.preventDefault();
+
+        if (!canDragTasks() ||
+            !draggedTaskId ||
+            draggedTaskId === task.id ||
+            !item.draggable) {
+            return;
+        }
+
+        const sourceId = draggedTaskId;
+
+        const rect = item.getBoundingClientRect();
+
+        const insertAfter =
+            event.clientY >
+            rect.top + rect.height / 2;
+
+        draggedTaskId = null;
+
+        clearDragStyles();
+
+        moveTask(
+            sourceId,
+            task.id,
+            insertAfter
+        );
+    });
+
+    // Очистка после перетаскивания
+    item.addEventListener("dragend", () => {
+        draggedTaskId = null;
+        clearDragStyles();
+    });
 }
 

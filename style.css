@@ -610,3 +610,55 @@ input::placeholder {
         width: 100%;
     }
 }
+
+
+
+/* Дополнительные стили Drag-and-drop */
+
+.task-item[draggable="true"] {
+    cursor: grab;
+}
+
+.task-item[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+.task-item.dragging {
+    opacity: 0.35;
+    border-style: dashed;
+}
+
+.task-item.drag-over {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.task-item.drag-before {
+    box-shadow: 0 -4px 0 var(--primary);
+}
+
+.task-item.drag-after {
+    box-shadow: 0 4px 0 var(--primary);
+}
+
+.drag-handle {
+    flex-shrink: 0;
+    font-size: 24px;
+    line-height: 1;
+    color: #b6afc3;
+    cursor: grab;
+    user-select: none;
+}
+
+.drag-handle:hover {
+    color: var(--primary);
+}
+
+.task-item input,
+.task-item button {
+    cursor: pointer;
+}
+
+.edit-form input {
+    cursor: text;
+}
