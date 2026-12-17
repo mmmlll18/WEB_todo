@@ -282,7 +282,13 @@ document.body.append(app);
 // Массив для хранения задач
 
 // Массив для хранения задач
-let tasks = [];
+
+// Ключ для хранения задач в localStorage
+const STORAGE_KEY = "mytasks_tasks";
+
+// Загрузка сохраненных задач
+let tasks = loadTasks();
+
 
 // Текущий фильтр задач
 let currentFilter = "all";
@@ -513,8 +519,12 @@ function addTask(title, date) {
 
     tasks.push(task);
 
+saveTasks();
+
     renderTasks();
 }
+
+
 
 // Удаление задачи
 function deleteTask(id) {
@@ -522,8 +532,11 @@ function deleteTask(id) {
         (task) => task.id !== id
     );
 
+    saveTasks();
+
     renderTasks();
 }
+
 
 // Проверка названия при вводе
 taskInput.addEventListener("input", () => {
@@ -668,7 +681,9 @@ function showEditForm(task, item) {
         }
 
         task.title = newTitle;
-        task.date = newDate;
+task.date = newDate;
+
+saveTasks();
 
         renderTasks();
     });
@@ -703,7 +718,9 @@ function toggleTask(id) {
         return;
     }
 
-    task.completed = !task.completed;
+task.completed = !task.completed;
+
+saveTasks();
 
     renderTasks();
 }
@@ -748,4 +765,58 @@ filterButtons.forEach((button) => {
         renderTasks();
     });
 });
+
+
+
+// Сохранение задач в localStorage
+function saveTasks() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(tasks)
+        );
+    } catch (error) {
+        console.error(
+            "Ошибка сохранения задач:",
+            error
+        );
+    }
+}
+
+// Загрузка задач из localStorage
+function loadTasks() {
+    try {
+        const savedTasks = localStorage.getItem(
+            STORAGE_KEY
+        );
+
+        if (!savedTasks) {
+            return [];
+        }
+
+        const parsedTasks = JSON.parse(savedTasks);
+
+        if (!Array.isArray(parsedTasks)) {
+            return [];
+        }
+
+        // Проверка корректности сохраненных данных
+        return parsedTasks.filter((task) => {
+            return task !== null &&
+                typeof task === "object" &&
+                typeof task.id === "string" &&
+                typeof task.title === "string" &&
+                typeof task.date === "string" &&
+                typeof task.completed === "boolean";
+        });
+
+    } catch (error) {
+        console.error(
+            "Ошибка загрузки задач:",
+            error
+        );
+
+        return [];
+    }
+}
 
