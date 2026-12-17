@@ -348,7 +348,27 @@ function createTaskItem(task) {
         deleteTask(task.id);
     });
 
-    actions.append(deleteButton);
+    
+// Кнопка редактирования
+const editButton = createElement(
+    "button",
+    "icon-button edit-button",
+    "Редактировать"
+);
+
+editButton.type = "button";
+
+editButton.setAttribute(
+    "aria-label",
+    `Редактировать задачу: ${task.title}`
+);
+
+editButton.addEventListener("click", () => {
+    showEditForm(task, item);
+});
+
+actions.append(editButton, deleteButton);
+
 
     item.append(content, actions);
 
@@ -429,4 +449,136 @@ taskForm.addEventListener("submit", (event) => {
 
 // Первоначальное отображение приложения
 renderTasks();
+
+
+// Редактирование задачи
+function showEditForm(task, item) {
+    // Создание формы редактирования
+    const editForm = createElement(
+        "form",
+        "edit-form"
+    );
+
+    const editTitle = createElement(
+        "h3",
+        "edit-title",
+        "Редактирование задачи"
+    );
+
+    // Поле названия
+    const nameLabel = createElement(
+        "label",
+        "field-label",
+        "Название задачи"
+    );
+
+    const nameInput = createElement(
+        "input",
+        "task-input"
+    );
+
+    nameInput.type = "text";
+    nameInput.id = `edit-name-${task.id}`;
+    nameInput.value = task.title;
+    nameInput.required = true;
+    nameInput.maxLength = 200;
+
+    nameLabel.htmlFor = nameInput.id;
+
+    // Поле даты
+    const editDateLabel = createElement(
+        "label",
+        "field-label",
+        "Дата выполнения"
+    );
+
+    const editDateInput = createElement(
+        "input",
+        "date-input"
+    );
+
+    editDateInput.type = "date";
+    editDateInput.id = `edit-date-${task.id}`;
+    editDateInput.value = task.date;
+    editDateInput.required = true;
+
+    editDateLabel.htmlFor = editDateInput.id;
+
+    // Контейнер кнопок
+    const editActions = createElement(
+        "div",
+        "edit-actions"
+    );
+
+    const saveButton = createElement(
+        "button",
+        "primary-button",
+        "Сохранить"
+    );
+
+    saveButton.type = "submit";
+
+    const cancelButton = createElement(
+        "button",
+        "secondary-button",
+        "Отмена"
+    );
+
+    cancelButton.type = "button";
+
+    // Отмена редактирования
+    cancelButton.addEventListener("click", () => {
+        renderTasks();
+    });
+
+    // Сброс сообщения об ошибке
+    nameInput.addEventListener("input", () => {
+        nameInput.setCustomValidity("");
+    });
+
+    // Сохранение изменений
+    editForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const newTitle = nameInput.value.trim();
+        const newDate = editDateInput.value;
+
+        if (!newTitle) {
+            nameInput.setCustomValidity(
+                "Введите название задачи"
+            );
+
+            nameInput.reportValidity();
+            return;
+        }
+
+        if (!newDate) {
+            editDateInput.reportValidity();
+            return;
+        }
+
+        task.title = newTitle;
+        task.date = newDate;
+
+        renderTasks();
+    });
+
+    // Сборка формы
+    editActions.append(saveButton, cancelButton);
+
+    editForm.append(
+        editTitle,
+        nameLabel,
+        nameInput,
+        editDateLabel,
+        editDateInput,
+        editActions
+    );
+
+    // Замена содержимого карточки формой
+    item.replaceChildren(editForm);
+
+    nameInput.focus();
+}
+
 

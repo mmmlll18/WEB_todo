@@ -547,3 +547,66 @@ input::placeholder {
         padding: 30px 14px;
     }
 }
+
+
+
+/* Форма редактирования задачи */
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 4px;
+}
+
+.edit-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.secondary-button {
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.secondary-button:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.edit-button {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.edit-button:hover {
+    background: #e1d8f6;
+}
+
+/* Адаптивность формы редактирования */
+
+@media (max-width: 480px) {
+    .edit-actions {
+        flex-direction: column;
+    }
+
+    .edit-actions button {
+        width: 100%;
+    }
+}
