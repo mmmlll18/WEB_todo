@@ -271,7 +271,162 @@ app.append(
 
 document.body.append(app);
 
-// Предотвращение перезагрузки страницы при отправке формы
+
+// Массив для хранения задач
+let tasks = [];
+
+// Форматирование даты
+function formatDate(date) {
+    const parts = date.split("-");
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+// Обновление статистики
+function updateStats() {
+    const completedCount = tasks.filter(
+        (task) => task.completed
+    ).length;
+
+    totalStat.number.textContent = tasks.length;
+
+    activeStat.number.textContent =
+        tasks.length - completedCount;
+
+    completedStat.number.textContent =
+        completedCount;
+}
+
+// Создание карточки задачи
+function createTaskItem(task) {
+    const item = createElement("li", "task-item");
+
+    item.dataset.id = task.id;
+
+    // Основная информация о задаче
+    const content = createElement(
+        "div",
+        "task-content"
+    );
+
+    const name = createElement(
+        "h3",
+        "task-name",
+        task.title
+    );
+
+    const date = createElement(
+        "time",
+        "task-date",
+        formatDate(task.date)
+    );
+
+    date.dateTime = task.date;
+
+    content.append(name, date);
+
+    // Контейнер кнопок
+    const actions = createElement(
+        "div",
+        "task-actions"
+    );
+
+    // Кнопка удаления
+    const deleteButton = createElement(
+        "button",
+        "icon-button delete-button",
+        "Удалить"
+    );
+
+    deleteButton.type = "button";
+
+    deleteButton.setAttribute(
+        "aria-label",
+        `Удалить задачу: ${task.title}`
+    );
+
+    deleteButton.addEventListener("click", () => {
+        deleteTask(task.id);
+    });
+
+    actions.append(deleteButton);
+
+    item.append(content, actions);
+
+    return item;
+}
+
+// Отображение списка задач
+function renderTasks() {
+    taskList.replaceChildren();
+
+    tasks.forEach((task) => {
+        const item = createTaskItem(task);
+        taskList.append(item);
+    });
+
+    emptyState.hidden = tasks.length > 0;
+
+    dragHint.hidden = true;
+
+    updateStats();
+}
+
+// Добавление новой задачи
+function addTask(title, date) {
+    const task = {
+        id: Date.now().toString() +
+            Math.random().toString(36).slice(2),
+        title: title,
+        date: date,
+        completed: false
+    };
+
+    tasks.push(task);
+
+    renderTasks();
+}
+
+// Удаление задачи
+function deleteTask(id) {
+    tasks = tasks.filter(
+        (task) => task.id !== id
+    );
+
+    renderTasks();
+}
+
+// Проверка названия при вводе
+taskInput.addEventListener("input", () => {
+    taskInput.setCustomValidity("");
+});
+
+// Обработка отправки формы
 taskForm.addEventListener("submit", (event) => {
     event.preventDefault();
+
+    const title = taskInput.value.trim();
+    const date = dateInput.value;
+
+    if (!title) {
+        taskInput.setCustomValidity(
+            "Введите название задачи"
+        );
+
+        taskInput.reportValidity();
+        return;
+    }
+
+    if (!date) {
+        dateInput.reportValidity();
+        return;
+    }
+
+    addTask(title, date);
+
+    taskForm.reset();
+    taskInput.focus();
 });
+
+// Первоначальное отображение приложения
+renderTasks();
+
